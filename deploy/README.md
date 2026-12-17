@@ -45,6 +45,14 @@ Im selben Projekt und auf demselben Server wie die App:
 | Name | Wert | Build Variable? |
 |---|---|---|
 | `DATABASE_URL` | interne URL aus Schritt 1 | **nein** — wird zur Laufzeit gelesen |
+| `OPENROUTER_API_KEY` | Studio: KI-Knoepfe (optional) | nein |
+| `RESEND_API_KEY`, `STUDIO_MAIL_FROM`, `STUDIO_SITE_URL` | Studio: E-Mail-Hinweise (optional) | nein |
+| `STUDIO_SOCIAL_WEBHOOK_URL`, `STUDIO_SOCIAL_WEBHOOK_SECRET` | Studio: Social-Media-Beitraege gebuendelt an n8n/Postiz senden (optional) | nein |
+| `POSTIZ_URL`, `POSTIZ_API_KEY` (optional `POSTIZ_API_URL`) | Studio: Beitraege als Entwurf an ein selbst gehostetes Postiz uebergeben (optional, Anleitung in [postiz.md](postiz.md)) | nein |
+
+Kein Volume noetig: Auch die unterschriebenen Einwilligungen von Gaesten
+liegen in der Datenbank (Tabelle `studio_files`) und sind damit im
+Postgres-Backup aus Schritt 1 enthalten.
 
 Das war's. Die früheren `VITE_SUPABASE_*`-Variablen werden nicht mehr gebraucht
 und können raus.

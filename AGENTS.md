@@ -34,6 +34,16 @@ Deployment: [deploy/README.md](deploy/README.md).
    `BACKUP_TABLES` hinzufügen (Elterntabellen vor abhängigen). Sonst fehlt sie
    im Backup unter `/admin/backup` und beim Import, ohne dass es jemand merkt.
 7. **Backup-Dateien nie committen.** Sie enthalten personenbezogene Daten.
+8. **Studio (`/admin/studio`) geht nur ueber `/api/admin/studio`** (`server/api/studio.ts`).
+   Neue Studio-Tabelle: Migration, `STUDIO_TABLES` (erlaubte Aktionen) und
+   `BACKUP_TABLES` ergaenzen. Der Endpunkt `/db` laesst nur Tabellen aus
+   `STUDIO_TABLES` und echte Spaltennamen zu - nie freie SQL-Teile vom Client.
+   Dort gilt auch ein Studio-Schluessel (`Authorization: Bearer`, fuer den
+   Connector `tools/mcp-studio`); der Rest von `/api/admin` bleibt Session-only.
+9. **Studio-Dateien liegen in `studio_files` (bytea), nicht im Dateisystem.**
+   Der Container hat kein Volume; alles, was einen Deploy ueberleben muss,
+   gehoert in die Datenbank. `studio_files` ist bewusst nicht in `BACKUP_TABLES`
+   (Groesse, unterschriebene Formulare) - gesichert wird sie mit dem Postgres-Backup.
 
 ## Fallstricke
 
@@ -132,8 +142,8 @@ muss 200 liefern), `/healthz` (muss `ok` liefern) und `/api/episodes`.
 
 ## Bekannte Baustellen
 
-- **Keine automatisierten Tests.** Die API wurde beim Umbau von Supabase per
-  Skript gegen die Live-Daten geprüft, aber es gibt keine Test-Suite im Repo.
+- **Tests nur für Studio und Hilfsfunktionen.** `npm test` (Vitest); die
+  Studio-API-Tests laufen gegen die Docker-Datenbank (`npm run db:up`). Die übrige API (Episoden, Links, Analytics) hat noch keine eigenen Tests.
 - **Zwei Lint-Warnungen offen**, beide harmlos: `exhaustive-deps` in
   `AdminAnalyticsPage.tsx` (funktioniert korrekt, nur das Muster) und
   `only-export-components` in `AuthContext.tsx` (betrifft nur Hot Reload).
